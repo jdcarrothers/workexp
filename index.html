@@ -5,124 +5,76 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simple Todo App</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 500px;
-            width: 100%;
-        }
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 30px;
-        }
-        .add-todo {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-        input {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-        button {
-            padding: 12px 24px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-        }
-        button:hover {
-            background: #5568d3;
-        }
-        .todos {
-            list-style: none;
-        }
-        .todo-item {
-            background: #f5f5f5;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-        .empty {
-            text-align: center;
-            color: #999;
-            padding: 40px 0;
-        }
+        /* Add your CSS styles here */
     </style>
 </head>
 <body>
+    <!-- Main container for the todo app -->
     <div class="container">
         <h1>📝 Todo List</h1>
+        
+        <!-- Input section to add new todos -->
         <div class="add-todo">
             <input type="text" id="todoInput" placeholder="What needs to be done?" />
             <button onclick="addTodo()">Add</button>
         </div>
+        
+        <!-- List where todos will be displayed -->
         <ul id="todoList" class="todos"></ul>
     </div>
 
     <script>
+        // API server URL - make sure your server is running on port 3000
         const API_URL = 'http://localhost:3000';
 
+        // Function to fetch and display all todos from the server
         async function loadTodos() {
+            // GET request to fetch todos
             const response = await fetch(`${API_URL}/todos`);
             const todos = await response.json();
             
             const list = document.getElementById('todoList');
             
+            // Show message if no todos exist
             if (todos.length === 0) {
                 list.innerHTML = '<div class="empty">No todos yet. Add one above!</div>';
                 return;
             }
             
+            // Convert array of todos into HTML list items
+            // map() transforms each todo string into an <li> element
+            // join('') combines them into one HTML string
             list.innerHTML = todos.map(todo => 
                 `<li class="todo-item">${todo}</li>`
             ).join('');
         }
 
+        // Function to add a new todo
         async function addTodo() {
             const input = document.getElementById('todoInput');
-            const text = input.value.trim();
+            const text = input.value.trim(); // Remove extra whitespace
             
+            // Don't add empty todos
             if (!text) return;
             
+            // POST request to create new todo
             await fetch(`${API_URL}/todos`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text })
+                headers: { 'Content-Type': 'application/json' }, // Tell server we're sending JSON
+                body: JSON.stringify({ text }) // Convert object to JSON string
             });
             
+            // Clear input field and refresh the list
             input.value = '';
             loadTodos();
         }
 
+        // Allow pressing Enter key to add todo (in addition to clicking button)
         document.getElementById('todoInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addTodo();
         });
 
+        // Load todos when page first opens
         loadTodos();
     </script>
 </body>
